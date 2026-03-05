@@ -1,0 +1,301 @@
+form:
+  id: f1040
+  name: "U.S. Individual Income Tax Return"
+  tax_year: 2025
+  entity_types: [individual]
+  irs_pdf: "https://www.irs.gov/pub/irs-pdf/f1040.pdf"
+  instructions: "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf"
+
+# 2025 constants (MFJ values used for bracket computation)
+constants:
+  standard_deduction_single: 15700
+  standard_deduction_mfj: 31400
+  standard_deduction_mfs: 15700
+  standard_deduction_hoh: 23500
+  child_tax_credit_amount: 2000
+  salt_cap: 10000
+
+  # MFJ bracket thresholds
+  mfj_bracket_1_top: 23850
+  mfj_bracket_2_top: 96950
+  mfj_bracket_3_top: 206700
+  mfj_bracket_4_top: 394600
+  mfj_bracket_5_top: 501050
+  mfj_bracket_6_top: 751600
+
+fields:
+  # ================================================================
+  # INCOME (Lines 1-9)
+  # ================================================================
+  line_1a:
+    label: "Wages, salaries, tips (W-2 box 1)"
+    source: input
+    maps_to: "income.wages"
+
+  line_2a:
+    label: "Tax-exempt interest"
+    source: input
+    default: 0
+
+  line_2b:
+    label: "Taxable interest"
+    source: input
+    maps_to: "income.interest"
+
+  line_3a:
+    label: "Qualified dividends"
+    source: input
+    default: 0
+
+  line_3b:
+    label: "Ordinary dividends"
+    source: input
+    maps_to: "income.dividends"
+
+  line_4a:
+    label: "IRA distributions"
+    source: input
+    default: 0
+
+  line_4b:
+    label: "IRA distributions - taxable amount"
+    source: input
+    default: 0
+
+  line_5a:
+    label: "Pensions and annuities"
+    source: input
+    default: 0
+
+  line_5b:
+    label: "Pensions and annuities - taxable amount"
+    source: input
+    default: 0
+
+  line_6a:
+    label: "Social Security benefits"
+    source: input
+    default: 0
+
+  line_6b:
+    label: "Social Security - taxable amount"
+    source: input
+    default: 0
+
+  line_7:
+    label: "Capital gain or (loss) - from Schedule D"
+    source: input
+    maps_to: "income.capital_gains"
+
+  line_8:
+    label: "Other income (Schedule 1, line 10)"
+    source: input
+    default: 0
+
+  line_9:
+    label: "Total income"
+    source: computed
+    formula: "line_1a + line_2b + line_3b + line_4b + line_5b + line_6b + line_7 + line_8"
+
+  # ================================================================
+  # ADJUSTMENTS (Lines 10-11)
+  # ================================================================
+  line_10:
+    label: "Adjustments to income (Schedule 1, line 26)"
+    source: input
+    default: 0
+
+  line_11:
+    label: "Adjusted gross income (AGI)"
+    source: computed
+    formula: "line_9 - line_10"
+
+  # ================================================================
+  # DEDUCTIONS (Lines 12-15)
+  # ================================================================
+  line_12_standard:
+    label: "Standard deduction"
+    source: input
+
+  line_12_itemized:
+    label: "Itemized deductions (Schedule A)"
+    source: input
+    default: 0
+
+  line_12:
+    label: "Deduction (greater of standard or itemized)"
+    source: computed
+    formula: "max(line_12_standard, line_12_itemized)"
+
+  line_13:
+    label: "Qualified business income deduction"
+    source: input
+    default: 0
+
+  line_14:
+    label: "Total deductions"
+    source: computed
+    formula: "line_12 + line_13"
+
+  line_15:
+    label: "Taxable income"
+    source: computed
+    formula: "max(line_11 - line_14, 0)"
+
+  # ================================================================
+  # TAX COMPUTATION — MFJ 2025 Brackets
+  # ================================================================
+  bracket_1:
+    label: "10% bracket (0 to 23,850)"
+    source: computed
+    formula: "min(line_15, 23850) * 0.10"
+
+  bracket_2:
+    label: "12% bracket (23,850 to 96,950)"
+    source: computed
+    formula: "max(min(line_15, 96950) - 23850, 0) * 0.12"
+
+  bracket_3:
+    label: "22% bracket (96,950 to 206,700)"
+    source: computed
+    formula: "max(min(line_15, 206700) - 96950, 0) * 0.22"
+
+  bracket_4:
+    label: "24% bracket (206,700 to 394,600)"
+    source: computed
+    formula: "max(min(line_15, 394600) - 206700, 0) * 0.24"
+
+  bracket_5:
+    label: "32% bracket (394,600 to 501,050)"
+    source: computed
+    formula: "max(min(line_15, 501050) - 394600, 0) * 0.32"
+
+  bracket_6:
+    label: "35% bracket (501,050 to 751,600)"
+    source: computed
+    formula: "max(min(line_15, 751600) - 501050, 0) * 0.35"
+
+  bracket_7:
+    label: "37% bracket (over 751,600)"
+    source: computed
+    formula: "max(line_15 - 751600, 0) * 0.37"
+
+  line_16:
+    label: "Tax (computed from brackets)"
+    source: computed
+    formula: "bracket_1 + bracket_2 + bracket_3 + bracket_4 + bracket_5 + bracket_6 + bracket_7"
+
+  # ================================================================
+  # SCHEDULE 2 PART I — Additional Taxes Before Credits
+  # ================================================================
+  schedule_2_additional_medicare:
+    label: "Additional Medicare Tax (0.9% on wages over threshold)"
+    source: input
+    default: 0
+
+  schedule_2_niit:
+    label: "Net Investment Income Tax (3.8%)"
+    source: input
+    default: 0
+
+  line_17:
+    label: "Amount from Schedule 2, Part I (additional taxes)"
+    source: computed
+    formula: "schedule_2_additional_medicare + schedule_2_niit"
+
+  line_18:
+    label: "Total tax before credits"
+    source: computed
+    formula: "line_16 + line_17"
+
+  # ================================================================
+  # CREDITS (Lines 19-22)
+  # ================================================================
+  line_19:
+    label: "Child tax credit / other dependent credit"
+    source: input
+    default: 0
+
+  line_20:
+    label: "Amount from Schedule 3, line 8"
+    source: input
+    default: 0
+
+  line_21:
+    label: "Total credits"
+    source: computed
+    formula: "line_19 + line_20"
+
+  line_22:
+    label: "Tax after credits"
+    source: computed
+    formula: "max(line_18 - line_21, 0)"
+
+  # ================================================================
+  # OTHER TAXES (Line 23) — Schedule 2 Part II
+  # ================================================================
+  schedule_2_se_tax:
+    label: "Self-employment tax"
+    source: input
+    default: 0
+
+  schedule_2_other_taxes:
+    label: "Other taxes (Schedule 2 Part II)"
+    source: input
+    default: 0
+
+  line_23:
+    label: "Other taxes (SE tax + other)"
+    source: computed
+    formula: "schedule_2_se_tax + schedule_2_other_taxes"
+
+  line_24:
+    label: "Total tax"
+    source: computed
+    formula: "line_22 + line_23"
+
+  # ================================================================
+  # PAYMENTS (Lines 25-33)
+  # ================================================================
+  line_25a:
+    label: "Federal income tax withheld from W-2s"
+    source: input
+    maps_to: "payments.withholding"
+
+  line_25b:
+    label: "Federal income tax withheld from 1099s"
+    source: input
+    default: 0
+
+  line_25c:
+    label: "Other withholding"
+    source: input
+    default: 0
+
+  line_25d:
+    label: "Total federal tax withheld"
+    source: computed
+    formula: "line_25a + line_25b + line_25c"
+
+  line_26:
+    label: "Estimated tax payments (incl. amount applied from prior year)"
+    source: input
+    maps_to: "payments.estimated_tax"
+
+  line_33:
+    label: "Total payments"
+    source: computed
+    formula: "line_25d + line_26"
+
+  # ================================================================
+  # REFUND OR AMOUNT OWED (Lines 34-37)
+  # ================================================================
+  line_34:
+    label: "Overpayment (refund)"
+    source: computed
+    formula: "if(line_33 > line_24, line_33 - line_24, 0)"
+
+  line_37:
+    label: "Amount you owe"
+    source: computed
+    formula: "if(line_24 > line_33, line_24 - line_33, 0)"

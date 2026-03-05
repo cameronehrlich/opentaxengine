@@ -1,0 +1,43 @@
+# Sample individual return — W-2 employee, single filer
+# Demonstrates the 1040 form path.
+
+entity:
+  name: "Jane Doe"
+  entity_type: individual
+  filing_status: single
+  tax_year: 2025
+
+inputs:
+  # -- Income --
+  line_1a: 85000      # W-2 wages
+  line_2b: 150        # Bank interest
+  line_3b: 500        # Dividends
+  line_7: 0           # Capital gains
+  line_8: 0           # Other income
+
+  # -- Adjustments --
+  line_10: 3000       # Student loan interest + IRA contribution
+
+  # -- Deductions --
+  line_12_standard: 15700   # 2025 standard deduction (single)
+  line_12_itemized: 0       # No itemized deductions
+
+  # -- QBI --
+  line_13: 0
+
+  # -- Tax (from tax table — TODO: compute automatically) --
+  line_16: 10213      # Federal tax on ~$66,800 taxable income
+
+  # -- Credits --
+  credits.child_tax_credit_dependents: 0
+
+  # -- Payments --
+  line_25a: 12000     # Federal withholding from W-2
+  line_26: 0          # Estimated payments
+
+# Expected:
+# line_9 (total income): 85650
+# line_11 (AGI): 82650
+# line_12 (deduction): 15700
+# line_15 (taxable income): 66950
+# line_34 (refund): ~1787

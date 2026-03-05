@@ -1,0 +1,229 @@
+form:
+  id: f1065
+  name: "U.S. Return of Partnership Income"
+  tax_year: 2025
+  entity_types: [partnership]
+  irs_pdf: "https://www.irs.gov/pub/irs-pdf/f1065.pdf"
+  instructions: "https://www.irs.gov/pub/irs-pdf/i1065.pdf"
+
+constants:
+  ca_minimum_franchise_tax: 800
+
+fields:
+  # -- Income (Page 1) --
+  line_1a:
+    label: "Gross receipts or sales"
+    source: input
+    default: 0
+
+  line_1b:
+    label: "Returns and allowances"
+    source: input
+    default: 0
+
+  line_1c:
+    label: "Net receipts"
+    source: computed
+    formula: "line_1a - line_1b"
+
+  line_2:
+    label: "Cost of goods sold (Schedule A, line 8)"
+    source: input
+    default: 0
+
+  line_3:
+    label: "Gross profit"
+    source: computed
+    formula: "line_1c - line_2"
+
+  line_4:
+    label: "Ordinary income (loss) from other partnerships"
+    source: input
+    default: 0
+
+  line_5:
+    label: "Net farm profit (loss)"
+    source: input
+    default: 0
+
+  line_6:
+    label: "Net gain (loss) from Form 4797"
+    source: input
+    default: 0
+
+  line_7:
+    label: "Other income (loss)"
+    source: input
+    default: 0
+
+  line_8:
+    label: "Total income (loss)"
+    source: computed
+    formula: "line_3 + line_4 + line_5 + line_6 + line_7"
+
+  # -- Deductions (Page 1) --
+  line_9:
+    label: "Salaries and wages"
+    source: input
+    default: 0
+
+  line_10:
+    label: "Guaranteed payments to partners"
+    source: input
+    default: 0
+
+  line_11:
+    label: "Repairs and maintenance"
+    source: input
+    default: 0
+
+  line_12:
+    label: "Bad debts"
+    source: input
+    default: 0
+
+  line_13:
+    label: "Rent"
+    source: input
+    default: 0
+
+  line_14:
+    label: "Taxes and licenses"
+    source: input
+    default: 0
+
+  line_15:
+    label: "Interest"
+    source: input
+    default: 0
+
+  line_16a:
+    label: "Depreciation"
+    source: input
+    default: 0
+
+  line_16b:
+    label: "Less depreciation on Schedule A and elsewhere"
+    source: input
+    default: 0
+
+  line_16c:
+    label: "Net depreciation"
+    source: computed
+    formula: "line_16a - line_16b"
+
+  line_17:
+    label: "Depletion"
+    source: input
+    default: 0
+
+  line_18:
+    label: "Retirement plans, etc."
+    source: input
+    default: 0
+
+  line_19:
+    label: "Employee benefit programs"
+    source: input
+    default: 0
+
+  line_20:
+    label: "Other deductions (attach statement)"
+    source: input
+    default: 0
+
+  line_21:
+    label: "Total deductions"
+    source: computed
+    formula: "line_9 + line_10 + line_11 + line_12 + line_13 + line_14 + line_15 + line_16c + line_17 + line_18 + line_19 + line_20"
+    type: currency
+
+  line_22:
+    label: "Ordinary business income (loss)"
+    source: computed
+    formula: "line_8 - line_21"
+    type: currency
+
+  # -- Schedule K: Partners' Distributive Share Items --
+  k_line_1:
+    label: "Schedule K - Ordinary business income (loss)"
+    source: computed
+    formula: "line_22"
+    type: currency
+
+  k_line_2:
+    label: "Net rental real estate income (loss)"
+    source: input
+    default: 0
+
+  k_line_3a:
+    label: "Other gross rental income (loss)"
+    source: input
+    default: 0
+
+  k_line_4:
+    label: "Guaranteed payments"
+    source: input
+    default: 0
+
+  k_line_5:
+    label: "Interest income"
+    source: input
+    default: 0
+
+  k_line_6a:
+    label: "Ordinary dividends"
+    source: input
+    default: 0
+
+  k_line_7:
+    label: "Royalties"
+    source: input
+    default: 0
+
+  k_line_8:
+    label: "Net short-term capital gain (loss)"
+    source: input
+    default: 0
+
+  k_line_9a:
+    label: "Net long-term capital gain (loss)"
+    source: input
+    default: 0
+
+  k_line_10:
+    label: "Net section 1231 gain (loss)"
+    source: input
+    default: 0
+
+  k_line_11:
+    label: "Section 179 deduction"
+    source: input
+    default: 0
+
+  k_line_13d:
+    label: "Other deductions (line 13d)"
+    source: input
+    default: 0
+
+  k_line_18a:
+    label: "Tax-exempt interest income"
+    source: input
+    default: 0
+
+  k_line_18b:
+    label: "Other tax-exempt income"
+    source: input
+    default: 0
+
+  k_line_18c:
+    label: "Nondeductible expenses"
+    source: input
+    default: 0
+
+  # -- Analysis of Net Income (Loss) --
+  analysis_net_income:
+    label: "Analysis - Net income (loss)"
+    source: computed
+    formula: "k_line_1 + k_line_2 + k_line_3a + k_line_4 + k_line_5 + k_line_6a + k_line_7 + k_line_8 + k_line_9a + k_line_10"
+    type: currency

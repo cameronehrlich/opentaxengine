@@ -1,0 +1,47 @@
+# Sample married filing jointly — two W-2s, two kids, mortgage
+# More complex individual scenario.
+
+entity:
+  name: "John & Sarah Smith"
+  entity_type: individual
+  filing_status: mfj
+  tax_year: 2025
+
+inputs:
+  # -- Income --
+  line_1a: 145000     # Combined W-2 wages
+  line_2b: 800        # Bank interest
+  line_3b: 2000       # Dividends
+  line_7: 3500        # Capital gains (sold some stock)
+  line_8: 0
+
+  # -- Adjustments --
+  line_10: 6000       # HSA + educator expenses
+
+  # -- Deductions --
+  line_12_standard: 31400   # 2025 MFJ standard deduction
+  # Itemized: $18k mortgage interest + $10k SALT cap + $3k charity = $31k
+  # Standard is higher, so use standard
+  line_12_itemized: 31000
+
+  # -- QBI --
+  line_13: 0
+
+  # -- Tax (from tax table) --
+  line_16: 15800      # Approximate on ~$114k taxable income
+
+  # -- Credits --
+  credits.child_tax_credit_dependents: 2  # Two qualifying children = $4000
+
+  # -- Payments --
+  line_25a: 22000     # Combined withholding
+  line_26: 0
+
+# Expected:
+# line_9 (total income): 151300
+# line_11 (AGI): 145300
+# line_12 (deduction): 31400 (standard wins by $400)
+# line_15 (taxable income): 113900
+# line_19 (child tax credit): 4000
+# line_22 (tax after credits): 11800
+# line_34 (refund): ~10200

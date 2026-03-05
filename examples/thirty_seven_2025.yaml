@@ -1,0 +1,56 @@
+# Sample S-Corp Return — Small consulting company
+# Demonstrates 1120-S form with Section 179 deduction flow.
+#
+# KEY INSIGHT: Section 179 deduction does NOT go on page 1, line 14.
+# It flows through Schedule K, line 11 -> K-1 to the shareholder.
+# This is why total deductions on page 1 = $25,587, not $27,505.
+
+entity:
+  name: "ACME CONSULTING INC"
+  entity_type: s_corp
+  ein: "12-3456789"
+  tax_year: 2025
+  state: CA
+  business_activity_code: "541519"
+  date_incorporated: "2016-03-23"
+  s_election_date: "2016-03-23"
+
+inputs:
+  # -- Income (Form 1120-S, Page 1) --
+  line_1a: 27505      # Gross receipts ($23,618 sales + $3,602 service + $285 other)
+  line_1b: 0          # Returns and allowances
+  line_2: 0           # COGS
+
+  # -- Deductions (Page 1) --
+  line_7: 0           # Officer compensation
+  line_8: 0           # Salaries
+  line_9: 0           # Repairs
+  line_10: 0          # Bad debts
+  line_11: 0          # Rents
+  line_12: 1023       # Taxes and licenses ($223 city + $800 state)
+  line_13: 0          # Interest
+  line_14: 0          # Depreciation — NOTE: Section 179 goes to Schedule K, not here
+  line_15: 0          # Depletion
+  line_16: 4524       # Advertising
+  line_17: 0          # Pension
+  line_18: 0          # Employee benefits
+  line_19: 20040      # Other deductions ($181 bank + $6,187 dues + $9,135 legal + $122 postage + $4,415 phone)
+
+  # -- Tax and Payments --
+  line_22a: 0
+  line_22b: 0
+  line_23a: 0
+  line_23b: 0
+  line_23c: 0
+
+# Expected computed values:
+#   line_1c: 27,505  (net receipts)
+#   line_3:  27,505  (gross profit)
+#   line_6:  27,505  (total income)
+#   line_20: 25,587  (total deductions)
+#   line_21:  1,918  (ordinary business income)
+#   line_22c:     0  (no tax)
+#   line_25:      0  (amount owed)
+#
+# Schedule K, line 11: Section 179 deduction = $1,918
+# Schedule K-1, line 11: Section 179 deduction = $1,918

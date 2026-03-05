@@ -1,0 +1,176 @@
+form:
+  id: f1120s
+  name: "U.S. Income Tax Return for an S Corporation"
+  tax_year: 2025
+  entity_types: [s_corp]
+  irs_pdf: "https://www.irs.gov/pub/irs-pdf/f1120s.pdf"
+  instructions: "https://www.irs.gov/pub/irs-pdf/i1120s.pdf"
+
+fields:
+  # -- Income --
+  line_1a:
+    label: "Gross receipts or sales"
+    source: input
+    maps_to: "revenue.gross_receipts"
+
+  line_1b:
+    label: "Returns and allowances"
+    source: input
+    maps_to: "revenue.returns_and_allowances"
+
+  line_1c:
+    label: "Balance (1a minus 1b)"
+    source: computed
+    formula: "line_1a - line_1b"
+
+  line_2:
+    label: "Cost of goods sold (Form 1125-A)"
+    source: input
+    maps_to: "cogs.total"
+
+  line_3:
+    label: "Gross profit (1c minus 2)"
+    source: computed
+    formula: "line_1c - line_2"
+
+  line_4:
+    label: "Net gain (loss) from Form 4797"
+    source: input
+    default: 0
+
+  line_5:
+    label: "Other income (loss)"
+    source: input
+    default: 0
+
+  line_6:
+    label: "Total income (loss)"
+    source: computed
+    formula: "line_3 + line_4 + line_5"
+
+  # -- Deductions --
+  line_7:
+    label: "Compensation of officers"
+    source: input
+    maps_to: "expenses.compensation_of_officers"
+
+  line_8:
+    label: "Salaries and wages"
+    source: input
+    maps_to: "expenses.salaries_and_wages"
+
+  line_9:
+    label: "Repairs and maintenance"
+    source: input
+    maps_to: "expenses.repairs"
+
+  line_10:
+    label: "Bad debts"
+    source: input
+    maps_to: "expenses.bad_debts"
+
+  line_11:
+    label: "Rents"
+    source: input
+    maps_to: "expenses.rents"
+
+  line_12:
+    label: "Taxes and licenses"
+    source: input
+    maps_to: "expenses.taxes_and_licenses"
+
+  line_13:
+    label: "Interest"
+    source: input
+    maps_to: "expenses.interest"
+
+  line_14:
+    label: "Depreciation (Form 4562)"
+    source: input
+    maps_to: "expenses.depreciation"
+
+  line_15:
+    label: "Depletion"
+    source: input
+    default: 0
+
+  line_16:
+    label: "Advertising"
+    source: input
+    maps_to: "expenses.advertising"
+
+  line_17:
+    label: "Pension, profit-sharing plans"
+    source: input
+    maps_to: "expenses.pension"
+
+  line_18:
+    label: "Employee benefit programs"
+    source: input
+    maps_to: "expenses.employee_benefits"
+
+  line_19:
+    label: "Other deductions"
+    source: input
+    maps_to: "expenses.other_deductions"
+
+  line_20:
+    label: "Total deductions"
+    source: computed
+    formula: "line_7 + line_8 + line_9 + line_10 + line_11 + line_12 + line_13 + line_14 + line_15 + line_16 + line_17 + line_18 + line_19"
+
+  line_21:
+    label: "Ordinary business income (loss)"
+    source: computed
+    formula: "line_6 - line_20"
+
+  # -- Tax and Payments --
+  line_22a:
+    label: "Excess net passive income or LIFO recapture tax"
+    source: input
+    default: 0
+
+  line_22b:
+    label: "Tax from Schedule D (Form 1120-S)"
+    source: input
+    default: 0
+
+  line_22c:
+    label: "Total tax"
+    source: computed
+    formula: "line_22a + line_22b"
+
+  line_23a:
+    label: "Estimated tax payments"
+    source: input
+    default: 0
+
+  line_23b:
+    label: "Tax deposited with Form 7004"
+    source: input
+    default: 0
+
+  line_23c:
+    label: "Credit for federal tax paid on fuels"
+    source: input
+    default: 0
+
+  line_23d:
+    label: "Total payments"
+    source: computed
+    formula: "line_23a + line_23b + line_23c"
+
+  line_24:
+    label: "Estimated tax penalty"
+    source: input
+    default: 0
+
+  line_25:
+    label: "Amount owed"
+    source: computed
+    formula: "if(line_22c > line_23d, line_22c - line_23d, 0)"
+
+  line_26:
+    label: "Overpayment"
+    source: computed
+    formula: "if(line_23d > line_22c, line_23d - line_22c, 0)"

@@ -1,0 +1,109 @@
+# Field mapping: OpenTaxEngine field IDs → IRS 1040 (2025) PDF field names
+# PDF: https://www.irs.gov/pub/irs-pdf/f1040.pdf
+#
+# Mapped by filling test values into each PDF field and visually identifying
+# which line they correspond to on the rendered form.
+
+pdf_source: "https://www.irs.gov/pub/irs-pdf/f1040.pdf"
+tax_year: 2025
+
+# Shorthand: p1 = topmostSubform[0].Page1[0], p2 = topmostSubform[0].Page2[0]
+prefix_page1: "topmostSubform[0].Page1[0]"
+prefix_page2: "topmostSubform[0].Page2[0]"
+
+# Header fields (Page 1)
+header:
+  taxpayer_first_name: "f1_14"
+  taxpayer_last_name: "f1_15"
+  taxpayer_ssn: "f1_13"
+  spouse_first_name: "f1_17"
+  spouse_last_name: "f1_18"
+  spouse_ssn: "f1_19"
+  address_street: "f1_20"
+  address_apt: "f1_21"
+  address_city: "f1_22"
+  address_state: "f1_23"
+  address_zip: "f1_24"
+
+# Dependent table (Row 1)
+dependents:
+  dep1_first_name: "f1_31"
+  dep1_last_name: "f1_32"
+  dep1_ssn: "f1_33"
+  dep1_relationship: "f1_34"
+
+# Filing status checkboxes (buttons, not text fields)
+# c1_1 = Single, c1_2 = MFJ, c1_3 = MFS, c1_4 = HoH, c1_5 = QSS
+filing_status:
+  single: "c1_1"
+  mfj: "c1_2"
+  mfs: "c1_3"
+  hoh: "c1_4"
+  qss: "c1_5"
+
+# Income lines (Page 1)
+# Lines 1a through 11a
+income:
+  line_1a: "f1_47"        # Wages (W-2 box 1)
+  line_1b: "f1_48"        # Household employee wages
+  line_1c: "f1_49"        # Tip income
+  line_1d: "f1_50"        # Medicaid waiver
+  line_1e: "f1_51"        # Taxable dependent care
+  line_1f: "f1_52"        # Employer adoption benefits
+  line_1g: "f1_53"        # Wages from 8919
+  line_1h_desc: "f1_54"   # Other earned income (type)
+  line_1h_amt: "f1_55"    # Other earned income (amount)
+  line_1i: "f1_56"        # Nontaxable combat pay
+  line_1z: "f1_57"        # Add 1a through 1i
+  line_2a: "f1_58"        # Tax-exempt interest
+  line_2b: "f1_59"        # Taxable interest
+  line_3a: "f1_60"        # Qualified dividends
+  line_3b: "f1_61"        # Ordinary dividends
+  line_4a: "f1_62"        # IRA distributions
+  line_4b: "f1_63"        # IRA taxable amount
+  line_5a: "f1_64"        # Pensions
+  line_5b: "f1_65"        # Pensions taxable
+  line_5b_pso: "f1_67"    # PSO exclusion amount
+  line_6a: "f1_68"        # Social Security
+  line_6b: "f1_69"        # SS taxable
+  line_6b_pso: "f1_70"    # Lump sum (6c area)
+  line_7: "f1_71"         # Capital gain or (loss)
+  line_8: "f1_72"         # Other income (Sch 1 line 10)
+  line_9: "f1_73"         # Total income
+  line_10: "f1_74"        # Adjustments (Sch 1 line 26)
+  line_11a: "f1_75"       # AGI
+
+# Tax and Credits (Page 2)
+tax_credits:
+  line_11b: "f2_01"       # AGI (from page 1)
+  line_12: "f2_02"        # Standard or itemized deduction
+  line_13: "f2_03"        # QBI deduction
+  line_13a: "f2_04"       # Additional deductions (Sch 1-A)
+  line_13b: "f2_05"       # Add 13 and 13a
+  line_14: "f2_06"        # Total deductions (add 12, 13a, 13b)
+  line_15: "f2_07"        # Taxable income
+  line_16: "f2_10"        # Tax amount
+  line_17: "f2_11"        # Schedule 2, line 3
+  line_18: "f2_12"        # Add 16 and 17
+  line_19: "f2_13"        # Child tax credit
+  line_20: "f2_14"        # Schedule 3, line 8
+  line_21: "f2_15"        # Total credits
+  line_22: "f2_16"        # Tax after credits
+  line_23: "f2_17"        # Other taxes (Sch 2 Part II)
+  line_24: "f2_18"        # Total tax
+
+# Payments (Page 2)
+payments:
+  line_25a: "f2_19"       # W-2 withholding
+  line_25b: "f2_20"       # 1099 withholding
+  line_25c: "f2_21"       # Other withholding
+  line_25d: "f2_22"       # Total withholding (but this might be in SSN_ReadOrder)
+  line_26: "f2_23"        # Estimated tax payments
+
+# Refund/Owed (Page 2)
+result:
+  line_33: "f2_28"        # Total payments
+  line_34: "f2_29"        # Overpayment
+  line_35a: "f2_30"       # Refunded to you
+  line_37: "f2_35"        # Amount you owe
+  line_38: "f2_36"        # Estimated tax penalty
