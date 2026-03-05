@@ -7,3 +7,4 @@ dist/
 # Personal/private example files — never commit PII
 examples/*personal*
 examples/*private*
+__pycache__/
